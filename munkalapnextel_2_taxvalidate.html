@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Munkaidő Nyilvántartó Alkalmazás</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-container {
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            max-height: 60px;
+            max-width: 200px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #ecf0f1;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .nav-tab:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab-content {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        input[type="text"], 
+        input[type="email"], 
+        input[type="date"], 
+        input[type="number"], 
+        select, 
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #95a5a6;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-label:hover {
+            background: #7f8c8d;
+        }
+
+        .worksheet-list {
+            margin-top: 20px;
+        }
+
+        .worksheet-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .worksheet-info {
+            flex-grow: 1;
+        }
+
+        .worksheet-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .report-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .print-area {
+            display: none;
+        }
+
+        @media print {
+            .print-area {
+                display: block !important;
+            }
+            body > *:not(.print-area) {
+                display: none !important;
+            }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-container">
+            <img id="logoDisplay" class="logo" src="" alt="Cég logó" style="display: none;">
+        </div>
+        <h1>Munkaidő Nyilvántartó Alkalmazás</h1>
+        <p>Szakmai munkák nyilvántartása és jelentések</p>
+    </div>
+
+    <div class="container">
+        <div class="success-message" id="successMessage"></div>
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab(event, 'worksheet')">Új Munkaidő Lap</button>
+            <button class="nav-tab" onclick="showTab(event, 'list')">Munkaidő Lapok</button>
+            <button class="nav-tab" onclick="showTab(event, 'reports')">Jelentések</button>
+            <button class="nav-tab" onclick="showTab(event, 'settings')">Beállítások</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- Új Munkaidő Lap -->
+            <div class="tab-pane active" id="worksheet">
+                <h2>Új Munkaidő Lap Kitöltése</h2>
+                <form id="worksheetForm">
+                    <input type="hidden" id="editingId" name="editingId" value="">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="companyName">Megrendelő cég neve *</label>
+                            <input type="text" id="companyName" required name="companyName">
+                        </div>
+                        <div class="form-col">
+                            <label for="taxNumber">Adószám <small id="taxHelp" style="font-weight:normal;color:#555">(formátum: xxxxxxxx-y-zz vagy HUxxxxxxxx)</small></label>
+                            <input type="text" id="taxNumber" name="taxNumber" placeholder="12345678-2-41"><div id="taxError" style="color:#b00020;font-size:12px;margin-top:4px;display:none"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="companyAddress">Cég címe *</label>
+                        <textarea id="companyAddress" required name="companyAddress"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="workDate">Munka dátuma *</label>
+                            <input type="date" id="workDate" required name="workDate">
+                        </div>
+                        <div class="form-col">
+                            <label for="workHours">Ledolgozott órák *</label>
+                            <input type="number" id="workHours" step="0.5" min="0" required name="workHours">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workNature">Munka jellege *</label>
+                        <textarea id="workNature" placeholder="Részletes leírás a végzett munkáról..." required name="workNature"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Munka típusa</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="remote" name="workType">
+                                <label for="remote">Távmunka</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="onsite" name="workType">
+                                <label for="onsite">Helyszíni munka</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="withTravel" name="workType">
+                                <label for="withTravel">Utazással</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="billingType">Elszámolás módja</label>
+                            <select id="billingType" name="billingType">
+                                <option value="case-by-case">Eseti</option>
+                                <option value="flat-rate">Átalánydíjas</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label for="hourlyRate">Óradíj (Ft)</label>
+                            <input type="number" id="hourlyRate" min="0" name="hourlyRate">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issues">Felmerült hibák/kérések</label>
+                        <textarea id="issues" placeholder="Munka során felmerült problémák, speciális kérések..." name="issues"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">További megjegyzések</label>
+                        <textarea id="notes" placeholder="Egyéb megjegyzések, javaslatok..." name="notes"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Munkaidő Lap Mentése</button>
+                    <button type="button" class="btn btn-warning" onclick="clearForm()">Űrlap Törlése</button>
+                </form>
+            </div>
+
+            <!-- Munkaidő Lapok Lista -->
+            <div class="tab-pane" id="list">
+                <h2>Mentett Munkaidő Lapok</h2>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label for="filterCompany">Szűrés cég szerint</label>
+                        <input type="text" id="filterCompany" placeholder="Cég neve..." onkeyup="filterWorksheets()" name="filterCompany">
+                    </div>
+                    <div class="form-col">
+                        <label for="filterDateFrom">Dátum - től</label>
+                        <input type="date" id="filterDateFrom" onchange="filterWorksheets()" name="filterDateFrom">
+                    </div>
+                    <div class="form-col">
+                        <label for="filterDateTo">Dátum - ig</label>
+                        <input type="date" id="filterDateTo" onchange="filterWorksheets()" name="filterDateTo">
+                    </div>
+                </div>
+                <div class="worksheet-list" id="worksheetList">
+                    <!-- Itt jelennek meg a munkaidő lapok -->
+                </div>
+            </div>
+
+            <!-- Jelentések -->
+            <div class="tab-pane" id="reports">
+                <h2>Jelentések és Statisztikák</h2>
+                
+                <div class="report-section">
+                    <h3>Időszak Kiválasztása</h3>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="reportDateFrom">Jelentés kezdő dátuma</label>
+                            <input type="date" id="reportDateFrom" name="reportDateFrom">
+                        </div>
+                        <div class="form-col">
+                            <label for="reportDateTo">Jelentés záró dátuma</label>
+                            <input type="date" id="reportDateTo" name="reportDateTo">
+                        </div>
+                        <div class="form-col">
+                            <label for="reportCompany">Cég (opcionális)</label>
+                            <select id="reportCompany" name="reportCompany">
+                                <option value="">Minden cég</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="generateReport()">Jelentés Készítése</button>
+                    <button class="btn btn-success" onclick="exportReport()">Jelentés Exportálása</button>
+                    <button class="btn btn-warning" onclick="emailReport()">E-mail Küldés</button>
+                </div>
+
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Itt jelennek meg a statisztikák -->
+                </div>
+            </div>
+
+            <!-- Beállítások -->
+            <div class="tab-pane" id="settings">
+                <h2>Alkalmazás Beállítások</h2>
+                
+                <div class="form-group">
+                    <label for="logoUpload" class="file-label">
+                        Cég Logó Feltöltése
+                        <input type="file" id="logoUpload" class="file-input" accept="image/*" onchange="uploadLogo(this)" name="logoUpload">
+                    </label>
+                    <p>Támogatott formátumok: JPG, PNG, GIF</p>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-col">
+                        <label for="defaultHourlyRate">Alapértelmezett óradíj (Ft)</label>
+                        <input type="number" id="defaultHourlyRate" min="0" name="defaultHourlyRate">
+                    </div>
+                    <div class="form-col">
+                        <label for="companyEmail">Cég e-mail címe</label>
+                        <input type="email" id="companyEmail" name="companyEmail">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="saveSettings()">Beállítások Mentése</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">Minden Adat Törlése</button>
+                </div>
+
+                <div class="form-group">
+                    <h3>Nextcloud Integráció</h3>
+                    <p style="font-size:12px;color:#555">Megjegyzés: a böngésző a beállításokat (beleértve az app jelszót) helyben tárolja. Publikus/meg osztott gépen NE használja!</p>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="nextcloudUrl">Nextcloud URL</label>
+                            <input type="url" id="nextcloudUrl" placeholder="https://your-nextcloud.com" name="nextcloudUrl">
+                        </div>
+                        <div class="form-col">
+                            <label for="nextcloudUsername">Felhasználónév</label>
+                            <input type="text" id="nextcloudUsername" name="nextcloudUsername">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="nextcloudPassword">App jelszó</label>
+                            <input type="password" id="nextcloudPassword" placeholder="Nextcloud app jelszó" name="nextcloudPassword">
+                        </div>
+                        <div class="form-col">
+                            <label>Kapcsolat státusz</label>
+                            <div id="nextcloudStatus" style="padding: 12px; border-radius: 5px; background: #f8f9fa;">Nincs konfigurálva</div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-primary" onclick="setupNextcloud()">Kapcsolat Tesztelése</button>
+                        <button class="btn btn-success" onclick="saveWorksheetsToCloud()">Mentés Nextcloud-ba</button>
+                        <button class="btn btn-warning" onclick="loadWorksheetsFromCloud()">Betöltés Nextcloud-ból</button>
+                        <button class="btn btn-danger" onclick="disconnectNextcloud()">Kapcsolat Megszakítása</button>
+                    </div>
+                    <div>
+                        <label>
+                            <input type="checkbox" id="autoSync" onchange="toggleAutoSync()" name="autoSync"> Automatikus szinkronizálás (5 percenként)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <h3>Adatok Importálása/Exportálása</h3>
+                    <button class="btn btn-success" onclick="exportData()">Adatok Exportálása</button>
+                    <label for="importFile" class="file-label">
+                        Adatok Importálása
+                        <input type="file" id="importFile" class="file-input" accept=".json" onchange="importData(this)" name="importFile">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nyomtatási terület -->
+    <div class="print-area" id="printArea">
+        <!-- Itt jelenik meg a nyomtatandó tartalom -->
+    </div>
+
+    <script>
+        // Globális változók
+        let worksheets = JSON.parse(localStorage.getItem('worksheets')) || [];
+        let settings = JSON.parse(localStorage.getItem('worksheetSettings')) || {
+            defaultHourlyRate: 5000,
+            companyEmail: '',
+            logo: ''
+        };
+        let nextcloudStorage = null;
+        let autoSyncInterval = null;
+
+        // ---- Hungarian Tax Number (Adószám) validation ----
+        const HUNGARIAN_TERRITORY_CODES = new Set([
+            '02','22','03','23','04','24','05','25','06','26','07','27','08','28','09','29','10','30','11','31','12','32',
+            '13','33','14','34','15','35','16','36','17','37','18','38','19','39','20','40','41','42','43','44','51'
+        ]);
+        function normalizeTaxNumber(input) {
+            if (!input) return '';
+            let s = String(input).trim().toUpperCase().replace(/\s+/g,'');
+            // Allow HU prefix
+            if (s.startsWith('HU')) s = s.slice(2);
+            // Allow digits with or without hyphens
+            s = s.replace(/[^0-9-]/g, '');
+            if (/^\d{11}$/.test(s)) {
+                s = s.slice(0,8)+'-'+s.slice(8,9)+'-'+s.slice(9,11);
+            }
+            return s;
+        }
+        function isValidHungarianTaxNumber(tax) {
+            const s = normalizeTaxNumber(tax);
+            const m = s.match(/^(\d{8})-(\d)-(\d{2})$/);
+            if (!m) return { ok:false, msg:'Formátum: xxxxxxxx-y-zz (vagy HU + 8 számjegy).'};
+            const core = m[1], vat = m[2], terr = m[3];
+            // 1) Checksum on first 8 digits: 8th is check digit
+            const digits = core.split('').map(d=>+d);
+            const weights = [9,7,3,1,9,7,3]; // positions 1..7
+            let sum = 0;
+            for (let i=0;i<7;i++) sum += digits[i]*weights[i];
+            const check = (10 - (sum % 10)) % 10;
+            if (digits[7] !== check) return { ok:false, msg:'Hibás törzsszám ellenőrzőszám (8. számjegy).'};
+            // 2) VAT status digit 1..5
+            if (!/^[1-5]$/.test(vat)) return { ok:false, msg:'A 9. számjegy csak 1–5 lehet (ÁFA kód).'};
+            // 3) Territory code from known list
+            if (!HUNGARIAN_TERRITORY_CODES.has(terr)) return { ok:false, msg:'Ismeretlen területi kód (utolsó két számjegy).'};
+            return { ok:true, msg:'' , formatted: core+'-'+vat+'-'+terr};
+        }
+        function attachTaxValidation() {
+            const input = document.getElementById('taxNumber');
+            const error = document.getElementById('taxError');
+            if (!input || !error) return;
+            function show(res) {
+                if (res.ok) {
+                    error.style.display = 'none';
+                    input.style.borderColor = '#28a745';
+                } else {
+                    error.textContent = res.msg;
+                    error.style.display = 'block';
+                    input.style.borderColor = '#dc3545';
+                }
+            }
+            input.addEventListener('blur', ()=>{
+                const s = normalizeTaxNumber(input.value);
+                if (s) input.value = s;
+                const res = isValidHungarianTaxNumber(input.value);
+                if (input.value.trim()!=='') show(res); else { error.style.display='none'; input.style.borderColor='';}
+            });
+        }
+
+
+        // Nextcloud Storage Class
+        class NextcloudStorage {
+            constructor(baseUrl, username, password) {
+                this.baseUrl = baseUrl.replace(/\/$/, '');
+                this.username = username;
+                this.password = password;
+                this.webdavUrl = `${this.baseUrl}/remote.php/dav/files/${username}`;
+                this.worksheetFolder = 'WorksheetApp';
+            }
+
+            getAuthHeaders() {
+                const credentials = btoa(`${this.username}:${this.password}`);
+                return {
+                    'Authorization': `Basic ${credentials}`,
+                    'Content-Type': 'application/json',
+                };
+            }
+
+            async createWorksheetFolder() {
+                try {
+                    const response = await fetch(`${this.webdavUrl}/${this.worksheetFolder}/`, {
+                        method: 'MKCOL',
+                        headers: this.getAuthHeaders()
+                    });
+                    
+                    if (response.status === 201) {
+                        console.log('Worksheet folder created successfully');
+                    } else if (response.status === 405) {
+                        console.log('Worksheet folder already exists');
+                    }
+                    return true;
+                } catch (error) {
+                    console.error('Error creating folder:', error);
+                    return false;
+                }
+            }
+
+            async saveWorksheets(worksheets) {
+                try {
+                    await this.createWorksheetFolder();
+                    
+                    const data = {
+                        worksheets: worksheets,
+                        lastUpdated: new Date().toISOString(),
+                        version: '1.0'
+                    };
+
+                    const response = await fetch(`${this.webdavUrl}/${this.worksheetFolder}/worksheets.json`, {
+                        method: 'PUT',
+                        headers: this.getAuthHeaders(),
+                        body: JSON.stringify(data, null, 2)
+                    });
+
+                    if (response.ok) {
+                        console.log('Worksheets saved to Nextcloud successfully');
+                        return true;
+                    } else {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                } catch (error) {
+                    console.error('Error saving to Nextcloud:', error);
+                    throw error;
+                }
+            }
+
+            async loadWorksheets() {
+                try {
+                    const response = await fetch(`${this.webdavUrl}/${this.worksheetFolder}/worksheets.json`, {
+                        method: 'GET',
+                        headers: this.getAuthHeaders()
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('Worksheets loaded from Nextcloud successfully');
+                        return data.worksheets || [];
+                    } else if (response.status === 404) {
+                        console.log('No worksheet file found in Nextcloud');
+                        return [];
+                    } else {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                } catch (error) {
+                    console.error('Error loading from Nextcloud:', error);
+                    throw error;
+                }
+            }
+
+            async saveSettings(settings) {
+                try {
+                    await this.createWorksheetFolder();
+                    
+                    const response = await fetch(`${this.webdavUrl}/${this.worksheetFolder}/settings.json`, {
+                        method: 'PUT',
+                        headers: this.getAuthHeaders(),
+                        body: JSON.stringify(settings, null, 2)
+                    });
+
+                    if (response.ok) {
+                        console.log('Settings saved to Nextcloud successfully');
+                        return true;
+                    } else {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                } catch (error) {
+                    console.error('Error saving settings to Nextcloud:', error);
+                    throw error;
+                }
+            }
+
+            async loadSettings() {
+                try {
+                    const response = await fetch(`${this.webdavUrl}/${this.worksheetFolder}/settings.json`, {
+                        method: 'GET',
+                        headers: this.getAuthHeaders()
+                    });
+
+                    if (response.ok) {
+                        const settings = await response.json();
+                        console.log('Settings loaded from Nextcloud successfully');
+                        return settings;
+                    } else if (response.status === 404) {
+                        console.log('No settings file found in Nextcloud');
+                        return null;
+                    } else {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                } catch (error) {
+                    console.error('Error loading settings from Nextcloud:', error);
+                    throw error;
+                }
+            }
+
+            async testConnection() {
+                try {
+                    const response = await fetch(`${this.webdavUrl}/`, {
+                        method: 'PROPFIND',
+                        headers: { ...this.getAuthHeaders(), 'Depth': '0' }
+                    });
+
+                    return response.ok || response.status === 207;
+                } catch (error) {
+                    console.error('Connection test failed:', error);
+                    return false;
+                }
+            }
+        }
+
+        // Alkalmazás inicializálása
+        document.addEventListener('DOMContentLoaded', function() {
+            attachTaxValidation();
+            
+        // Élő összeg kalkuláció
+        function updateLiveTotal() {
+            const h = parseFloat(document.getElementById('workHours').value) || 0;
+            const r = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            const out = document.getElementById('calcTotal');
+            if (out) out.textContent = h && r ? `Összesen: ${(h*r).toLocaleString('hu-HU')} Ft` : '';
+        }
+        ['workHours','hourlyRate'].forEach(id=>{
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateLiveTotal);
+        });
+        updateLiveTotal();
+
+            loadSettings();
+            loadWorksheetList();
+            loadCompanyOptions();
+            initializeNextcloud();
+            
+            // Mai dátum beállítása
+            document.getElementById('workDate').value = new Date().toISOString().split('T')[0];
+        });
+        
+        // Function to initialize Nextcloud setup
+        function initializeNextcloud() {
+            const nextcloudUrl = localStorage.getItem('nextcloudUrl');
+            const nextcloudUsername = localStorage.getItem('nextcloudUsername');
+            const nextcloudPassword = localStorage.getItem('nextcloudPassword');
+
+            if (nextcloudUrl && nextcloudUsername && nextcloudPassword) {
+                nextcloudStorage = new NextcloudStorage(nextcloudUrl, nextcloudUsername, nextcloudPassword);
+                document.getElementById('nextcloudUrl').value = nextcloudUrl;
+                document.getElementById('nextcloudUsername').value = nextcloudUsername;
+                document.getElementById('nextcloudPassword').value = nextcloudPassword;
+                // Optionally test connection immediately
+                testNextcloudConnection();
+            }
+        }
+        
+	// Tests the Nextcloud connection and updates UI
+        async function testNextcloudConnection() {
+            if (nextcloudStorage) {
+                try {
+                    const isConnected = await nextcloudStorage.testConnection();
+                    if (isConnected) {
+                        document.getElementById('nextcloudStatus').textContent = 'Sikeresen csatlakozva';
+                        document.getElementById('nextcloudStatus').style.background = '#d4edda';
+                        document.getElementById('nextcloudStatus').style.color = '#155724';
+                    } else {
+                        document.getElementById('nextcloudStatus').textContent = 'Sikertelen csatlakozás';
+                        document.getElementById('nextcloudStatus').style.background = '#f8d7da';
+                        document.getElementById('nextcloudStatus').style.color = '#721c24';
+                    }
+                } catch (error) {
+                    console.error('Error testing Nextcloud connection:', error);
+                    document.getElementById('nextcloudStatus').textContent = 'Hiba a kapcsolat tesztelésekor';
+                    document.getElementById('nextcloudStatus').style.background = '#f8d7da';
+                    document.getElementById('nextcloudStatus').style.color = '#721c24';
+                }
+            } else {
+                document.getElementById('nextcloudStatus').textContent = 'Nincs konfigurálva';
+                document.getElementById('nextcloudStatus').style.background = '#f8f9fa';
+                document.getElementById('nextcloudStatus').style.color = '';
+            }
+        }
+        // Sets up Nextcloud connection based on user input
+        function setupNextcloud() {
+            const nextcloudUrl = document.getElementById('nextcloudUrl').value;
+            const nextcloudUsername = document.getElementById('nextcloudUsername').value;
+            const nextcloudPassword = document.getElementById('nextcloudPassword').value;
+
+            localStorage.setItem('nextcloudUrl', nextcloudUrl);
+            localStorage.setItem('nextcloudUsername', nextcloudUsername);
+            localStorage.setItem('nextcloudPassword', nextcloudPassword);
+
+            nextcloudStorage = new NextcloudStorage(nextcloudUrl, nextcloudUsername, nextcloudPassword);
+            testNextcloudConnection(); // Test connection and update UI
+        }
+        // Saves worksheets to Nextcloud
+        async function saveWorksheetsToCloud() {
+            if (nextcloudStorage) {
+                try {
+                    await nextcloudStorage.saveWorksheets(worksheets);
+                    showMessage('Munkalapok sikeresen mentve a Nextcloud-ba!', 'success');
+                } catch (error) {
+                    console.error('Error saving worksheets to Nextcloud:', error);
+                    showMessage('Hiba a munkalapok Nextcloud-ba mentésekor.', 'error');
+                }
+            } else {
+                showMessage('Nextcloud nincs konfigurálva.', 'error');
+            }
+        }
+        // Loads worksheets from Nextcloud
+        async function loadWorksheetsFromCloud() {
+            if (nextcloudStorage) {
+                try {
+                    const loadedWorksheets = await nextcloudStorage.loadWorksheets();
+                    worksheets = loadedWorksheets;
+                    localStorage.setItem('worksheets', JSON.stringify(worksheets));
+                    loadWorksheetList(); // Refresh the list in the UI
+                    showMessage('Munkalapok sikeresen betöltve a Nextcloud-ból!', 'success');
+                } catch (error) {
+                    console.error('Error loading worksheets from Nextcloud:', error);
+                    showMessage('Hiba a munkalapok Nextcloud-ból betöltésekor.', 'error');
+                }
+            } else {
+                showMessage('Nextcloud nincs konfigurálva.', 'error');
+            }
+        }
+        // Disconnects Nextcloud
+        function disconnectNextcloud() {
+            localStorage.removeItem('nextcloudUrl');
+            localStorage.removeItem('nextcloudUsername');
+            localStorage.removeItem('nextcloudPassword');
+            nextcloudStorage = null;
+
+            // Clear input fields
+            document.getElementById('nextcloudUrl').value = '';
+            document.getElementById('nextcloudUsername').value = '';
+            document.getElementById('nextcloudPassword').value = '';
+
+            // Update connection status
+            document.getElementById('nextcloudStatus').textContent = 'Nincs konfigurálva';
+            document.getElementById('nextcloudStatus').style.background = '#f8f9fa';
+            document.getElementById('nextcloudStatus').style.color = '';
+
+            // Stop auto-sync if it's running
+            clearInterval(autoSyncInterval);
+            autoSyncInterval = null;
+            document.getElementById('autoSync').checked = false; // Uncheck the auto-sync checkbox
+
+            showMessage('A Nextcloud kapcsolat megszakadt.', 'success');
+        }
+        
+        // Periodic auto-sync
+        function autoSyncWithNextcloud() {
+            saveWorksheetsToCloud();
+            saveSettings();  // Also sync settings
+        }
+       // Toggles auto-sync functionality
+        function toggleAutoSync() {
+            const isChecked = document.getElementById('autoSync').checked;
+
+            if (isChecked) {
+                // Start auto-sync
+                if (!autoSyncInterval) {
+                    autoSyncInterval = setInterval(autoSyncWithNextcloud, 300000); // every 5 minutes
+                    console.log('Auto-sync enabled');
+                    showMessage('Az automatikus szinkronizálás engedélyezve!', 'success');
+                }
+            } else {
+                // Stop auto-sync
+                clearInterval(autoSyncInterval);
+                autoSyncInterval = null;
+                console.log('Auto-sync disabled');
+                showMessage('Az automatikus szinkronizálás kikapcsolva!', 'success');
+            }
+        }
+      
+        // Tab váltás
+        function showTab(e, tabName) {
+            // Tab gombok
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            e.target.classList.add('active');
+
+            // Tab tartalom
+            const panes = document.querySelectorAll('.tab-pane');
+            panes.forEach(pane => pane.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+
+            // Lista frissítése ha szükséges
+            if (tabName === 'list') {
+                loadWorksheetList();
+            }
+        }
+
+        
+        // Betöltés szerkesztésre
+        function editWorksheet(id) {
+            const worksheet = worksheets.find(w => w.id === id);
+            if (!worksheet) return;
+            showTab({target: document.querySelector('.nav-tab[onclick*="worksheet"]')}, 'worksheet');
+            document.getElementById('editingId').value = worksheet.id;
+            document.getElementById('companyName').value = worksheet.companyName;
+            document.getElementById('taxNumber').value = worksheet.taxNumber || '';
+            document.getElementById('companyAddress').value = worksheet.companyAddress || '';
+            document.getElementById('workDate').value = worksheet.workDate || '';
+            document.getElementById('workHours').value = worksheet.workHours || 0;
+            document.getElementById('workNature').value = worksheet.workNature || '';
+            document.getElementById('remote').checked = !!worksheet.remote;
+            document.getElementById('onsite').checked = !!worksheet.onsite;
+            document.getElementById('withTravel').checked = !!worksheet.withTravel;
+            document.getElementById('billingType').value = worksheet.billingType || 'case-by-case';
+            document.getElementById('hourlyRate').value = worksheet.hourlyRate || settings.defaultHourlyRate;
+            document.getElementById('issues').value = worksheet.issues || '';
+            document.getElementById('notes').value = worksheet.notes || '';
+            showMessage('Űrlap betöltve szerkesztésre. Mentés = frissítés.', 'success');
+        }
+
+        // Munkaidő lap mentése
+        document.getElementById('worksheetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            
+            // Validate Hungarian tax number if provided
+            const taxVal = document.getElementById('taxNumber').value.trim();
+            if (taxVal) {
+                const v = isValidHungarianTaxNumber(taxVal);
+                if (!v.ok) { showMessage('Érvénytelen adószám: '+v.msg, 'error'); return; } else { document.getElementById('taxNumber').value = v.formatted; }
+            }
+const formData = new FormData(this);
+            const editingId = document.getElementById('editingId').value;
+            const worksheet = {
+                id: editingId ? Number(editingId) : Date.now(),
+                companyName: document.getElementById('companyName').value,
+                taxNumber: document.getElementById('taxNumber').value,
+                companyAddress: document.getElementById('companyAddress').value,
+                workDate: document.getElementById('workDate').value,
+                workHours: parseFloat(document.getElementById('workHours').value),
+                workNature: document.getElementById('workNature').value,
+                remote: document.getElementById('remote').checked,
+                onsite: document.getElementById('onsite').checked,
+                withTravel: document.getElementById('withTravel').checked,
+                billingType: document.getElementById('billingType').value,
+                hourlyRate: parseFloat(document.getElementById('hourlyRate').value) || settings.defaultHourlyRate,
+                issues: document.getElementById('issues').value,
+                notes: document.getElementById('notes').value,
+                createdAt: new Date().toISOString()
+            };
+
+            if (editingId) {
+                worksheets = worksheets.map(w => w.id === Number(editingId) ? worksheet : w);
+                document.getElementById('editingId').value = '';
+            } else {
+                worksheets.push(worksheet);
+            }
+            localStorage.setItem('worksheets', JSON.stringify(worksheets));
+            
+            showMessage('Munkaidő lap sikeresen mentve!', 'success');
+            
+            // Auto-sync to Nextcloud if enabled
+            if (nextcloudStorage && document.getElementById('autoSync').checked) {
+                autoSyncWithNextcloud();
+            }
+            
+            clearForm();
+            loadWorksheetList();
+            loadCompanyOptions();
+        });
+
+        // Űrlap törlése
+        function clearForm() {
+            document.getElementById('editingId').value = '';
+            document.getElementById('worksheetForm').reset();
+            document.getElementById('workDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('hourlyRate').value = settings.defaultHourlyRate;
+        }
+
+        // Munkaidő lapok betöltése
+        function loadWorksheetList() {
+            const listContainer = document.getElementById('worksheetList');
+            listContainer.innerHTML = '';
+
+            const filteredWorksheets = getFilteredWorksheets();
+
+            if (filteredWorksheets.length === 0) {
+                listContainer.innerHTML = '<p>Nincs megjeleníthető munkaidő lap.</p>';
+                return;
+            }
+
+            filteredWorksheets.forEach(worksheet => {
+                const item = document.createElement('div');
+                item.className = 'worksheet-item';
+                
+                const workTypes = [];
+                if (worksheet.remote) workTypes.push('Távmunka');
+                if (worksheet.onsite) workTypes.push('Helyszíni');
+                if (worksheet.withTravel) workTypes.push('Utazással');
+
+                item.innerHTML = `
+                    <div class="worksheet-info">
+                        <strong>${worksheet.companyName}</strong> - ${worksheet.workDate}<br>
+                        <small>${worksheet.workHours} óra | ${workTypes.join(', ')} | ${(worksheet.hourlyRate * worksheet.workHours).toLocaleString('hu-HU')} Ft</small><br>
+                        <small>${worksheet.workNature.substring(0, 100)}${worksheet.workNature.length > 100 ? '...' : ''}</small>
+                    </div>
+                    <div class="worksheet-actions">
+                        <button class="btn btn-primary" onclick="viewWorksheet(${worksheet.id})">Megtekintés</button><button class="btn btn-success" onclick="editWorksheet(${worksheet.id})">Szerkesztés</button>
+                        <button class="btn btn-warning" onclick="printWorksheet(${worksheet.id})">Nyomtatás</button>
+                        <button class="btn btn-danger" onclick="deleteWorksheet(${worksheet.id})">Törlés</button>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        // Munkaidő lapok szűrése
+        function getFilteredWorksheets() {
+            const companyFilter = document.getElementById('filterCompany')?.value.toLowerCase() || '';
+            const dateFromFilter = document.getElementById('filterDateFrom')?.value || '';
+            const dateToFilter = document.getElementById('filterDateTo')?.value || '';
+
+            return worksheets.filter(worksheet => {
+                const companyMatch = worksheet.companyName.toLowerCase().includes(companyFilter);
+                const dateFromMatch = !dateFromFilter || worksheet.workDate >= dateFromFilter;
+                const dateToMatch = !dateToFilter || worksheet.workDate <= dateToFilter;
+                
+                return companyMatch && dateFromMatch && dateToMatch;
+            }).sort((a, b) => new Date(b.workDate) - new Date(a.workDate));
+        }
+
+        // Szűrés
+        function filterWorksheets() {
+            loadWorksheetList();
+        }
+
+        // Munkaidő lap megtekintése
+        function viewWorksheet(id) {
+            const worksheet = worksheets.find(w => w.id === id);
+            if (!worksheet) return;
+
+            alert(`Cég: ${worksheet.companyName}
+Dátum: ${worksheet.workDate}
+Órák: ${worksheet.workHours}
+Munka: ${worksheet.workNature}
+Összeg: ${(worksheet.hourlyRate * worksheet.workHours).toLocaleString('hu-HU')} Ft`);
+        }
+
+        // Munkaidő lap törlése
+        function deleteWorksheet(id) {
+            if (confirm('Biztosan törli ezt a munkaidő lapot?')) {
+                worksheets = worksheets.filter(w => w.id !== id);
+                localStorage.setItem('worksheets', JSON.stringify(worksheets));
+                loadWorksheetList();
+                showMessage('Munkaidő lap törölve.', 'success');
+            }
+        }
+
+        // Munkaidő lap nyomtatása
+        function printWorksheet(id) {
+            const worksheet = worksheets.find(w => w.id === id);
+            if (!worksheet) return;
+
+            const workTypes = [];
+            if (worksheet.remote) workTypes.push('Távmunka');
+            if (worksheet.onsite) workTypes.push('Helyszíni');
+            if (worksheet.withTravel) workTypes.push('Utazással');
+
+            const printContent = `
+                <div style="padding: 20px; font-family: Arial, sans-serif;">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        ${settings.logo ? `<img src="${settings.logo}" style="max-height: 80px; margin-bottom: 20px;">` : ''}
+                        <h1>MUNKAIDŐ LAP</h1>
+                    </div>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold; width: 30%;">Megrendelő cég:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${worksheet.companyName}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Adószám:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${worksheet.taxNumber || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Cím:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${worksheet.companyAddress}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Munka dátuma:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${worksheet.workDate}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Ledolgozott órák:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${worksheet.workHours} óra</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Munka típusa:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${workTypes.join(', ')}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Elszámolás:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${worksheet.billingType === 'flat-rate' ? 'Átalánydíjas' : 'Eseti'}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Óradíj:</td>
+                            <td style="border: 1px solid #000; padding: 10px;">${worksheet.hourlyRate} Ft/óra</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">Összesen:</td>
+                            <td style="border: 1px solid #000; padding: 10px; font-weight: bold;">${(worksheet.hourlyRate * worksheet.workHours).toLocaleString('hu-HU')} Ft</td>
+                        </tr>
+                    </table>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3>Munka jellege:</h3>
+                        <div style="border: 1px solid #000; padding: 10px; min-height: 100px;">${worksheet.workNature}</div>
+                    </div>
+                    
+                    ${worksheet.issues ? `
+                    <div style="margin-bottom: 20px;">
+                        <h3>Felmerült hibák/kérések:</h3>
+                        <div style="border: 1px solid #000; padding: 10px; min-height: 50px;">${worksheet.issues}</div>
+                    </div>
+                    ` : ''}
+                    
+                    ${worksheet.notes ? `
+                    <div style="margin-bottom: 20px;">
+                        <h3>Megjegyzések:</h3>
+                        <div style="border: 1px solid #000; padding: 10px; min-height: 50px;">${worksheet.notes}</div>
+                    </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                        <div style="text-align: center;">
+                            <div style="border-bottom: 1px solid #000; width: 200px; margin-bottom: 10px;"></div>
+                            <div>Megrendelő aláírása</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="border-bottom: 1px solid #000; width: 200px; margin-bottom: 10px;"></div>
+                            <div>Vállalkozó aláírása</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; text-align: right; font-size: 12px;">
+                        Nyomtatva: ${new Date().toLocaleDateString('hu-HU')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('printArea').innerHTML = printContent;
+            window.print();
+        }
+
+        // Jelentés generálása
+        function generateReport() {
+            const dateFrom = document.getElementById('reportDateFrom').value;
+            const dateTo = document.getElementById('reportDateTo').value;
+            const companyFilter = document.getElementById('reportCompany').value;
+
+            let reportWorksheets = worksheets;
+
+            if (dateFrom) {
+                reportWorksheets = reportWorksheets.filter(w => w.workDate >= dateFrom);
+            }
+            if (dateTo) {
+                reportWorksheets = reportWorksheets.filter(w => w.workDate <= dateTo);
+            }
+            if (companyFilter) {
+                reportWorksheets = reportWorksheets.filter(w => w.companyName === companyFilter);
+            }
+
+            const totalHours = reportWorksheets.reduce((sum, w) => sum + w.workHours, 0);
+            const totalAmount = reportWorksheets.reduce((sum, w) => sum + (w.workHours * w.hourlyRate), 0);
+            const avgHourlyRate = totalAmount / totalHours || 0;
+            const companiesCount = new Set(reportWorksheets.map(w => w.companyName)).size;
+            const remoteHours = reportWorksheets.filter(w => w.remote).reduce((sum, w) => sum + w.workHours, 0);
+            const onsiteHours = reportWorksheets.filter(w => w.onsite).reduce((sum, w) => sum + w.workHours, 0);
+
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${reportWorksheets.length}</div>
+                    <div>Munkaidő lapok száma</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalHours.toFixed(1)}</div>
+                    <div>Összes ledolgozott óra</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalAmount.toLocaleString('hu-HU')} Ft</div>
+                    <div>Összes bevétel</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${avgHourlyRate.toFixed(0)} Ft</div>
+                    <div>Átlagos óradíj</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${companiesCount}</div>
+                    <div>Megrendelő cégek száma</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${remoteHours.toFixed(1)}</div>
+                    <div>Távmunka órák</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${onsiteHours.toFixed(1)}</div>
+                    <div>Helyszíni munka órák</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${(totalAmount/reportWorksheets.length || 0).toFixed(0)} Ft</div>
+                    <div>Átlagos projekt érték</div>
+                </div>
+            `;
+
+            showMessage('Jelentés sikeresen elkészült!', 'success');
+        }
+
+        // Jelentés exportálása
+        function exportReport() {
+            const dateFrom = document.getElementById('reportDateFrom').value;
+            const dateTo = document.getElementById('reportDateTo').value;
+            const companyFilter = document.getElementById('reportCompany').value;
+
+            let reportWorksheets = worksheets;
+
+            if (dateFrom) {
+                reportWorksheets = reportWorksheets.filter(w => w.workDate >= dateFrom);
+            }
+            if (dateTo) {
+                reportWorksheets = reportWorksheets.filter(w => w.workDate <= dateTo);
+            }
+            if (companyFilter) {
+                reportWorksheets = reportWorksheets.filter(w => w.companyName === companyFilter);
+            }
+
+            let csv = 'Dátum,Cég név,Adószám,Órák,Óradíj,Összeg,Munka típus,Munka jellege\n';
+            
+            reportWorksheets.forEach(w => {
+                const workTypes = [];
+                if (w.remote) workTypes.push('Távmunka');
+                if (w.onsite) workTypes.push('Helyszíni');
+                if (w.withTravel) workTypes.push('Utazással');
+                
+                csv += `"${w.workDate}","${w.companyName}","${w.taxNumber || ''}","${w.workHours}","${w.hourlyRate}","${(w.workHours * w.hourlyRate)}","${workTypes.join(', ')}","${w.workNature.replace(/"/g, '""')}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `jelentes_${dateFrom || 'osszes'}_${dateTo || 'osszes'}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showMessage('Jelentés exportálva CSV formátumban!', 'success');
+        }
+
+        // E-mail küldés (szimulált)
+        function emailReport() {
+            const email = settings.companyEmail;
+            if (!email) {
+                showMessage('Kérem állítsa be a cég e-mail címét a beállításokban!', 'error');
+                return;
+            }
+
+            const dateFrom = document.getElementById('reportDateFrom').value;
+            const dateTo = document.getElementById('reportDateTo').value;
+            
+            const subject = `Munkaidő jelentés ${dateFrom} - ${dateTo}`;
+            const body = `Tisztelt Partner!\n\nMellékelten küldöm a ${dateFrom} és ${dateTo} közötti időszak munkaidő jelentését.\n\nÜdvözlettel,\nMunkaidő Nyilvántartó Alkalmazás`;
+            
+            const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.open(mailtoLink);
+
+            showMessage('E-mail alkalmazás megnyitva!', 'success');
+        }
+
+        // Cég opciók betöltése
+        function loadCompanyOptions() {
+            const select = document.getElementById('reportCompany');
+            const companies = [...new Set(worksheets.map(w => w.companyName))].sort();
+            
+            // Meglévő opciók törlése (az első kivételével)
+            while (select.children.length > 1) {
+                select.removeChild(select.lastChild);
+            }
+            
+            companies.forEach(company => {
+                const option = document.createElement('option');
+                option.value = company;
+                option.textContent = company;
+                select.appendChild(option);
+            });
+        }
+
+        // Logó feltöltése
+        function uploadLogo(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                settings.logo = e.target.result;
+                document.getElementById('logoDisplay').src = settings.logo;
+                document.getElementById('logoDisplay').style.display = 'block';
+                localStorage.setItem('worksheetSettings', JSON.stringify(settings));
+                showMessage('Logó sikeresen feltöltve!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Beállítások mentése
+        function saveSettings() {
+            settings.defaultHourlyRate = parseFloat(document.getElementById('defaultHourlyRate').value) || 5000;
+            settings.companyEmail = document.getElementById('companyEmail').value;
+            
+            localStorage.setItem('worksheetSettings', JSON.stringify(settings));
+            
+            // Órádíj frissítése az űrlapon
+            document.getElementById('hourlyRate').value = settings.defaultHourlyRate;
+            
+            // Auto-sync to Nextcloud if enabled
+            if (nextcloudStorage && document.getElementById('autoSync').checked) {
+                autoSyncWithNextcloud();
+            }
+            
+            showMessage('Beállítások mentve!', 'success');
+        }
+
+        // Beállítások betöltése
+        function loadSettings() {
+            document.getElementById('defaultHourlyRate').value = settings.defaultHourlyRate;
+            document.getElementById('companyEmail').value = settings.companyEmail;
+            document.getElementById('hourlyRate').value = settings.defaultHourlyRate;
+            
+            if (settings.logo) {
+                document.getElementById('logoDisplay').src = settings.logo;
+                document.getElementById('logoDisplay').style.display = 'block';
+            }
+        }
+
+        // Minden adat törlése
+        function clearAllData() {
+            if (confirm('FIGYELEM! Ez törli az összes munkaidő lapot és beállítást. Biztosan folytatja?')) {
+                if (confirm('Ez a művelet VISSZAVONHATATLAN! Utoljára megkérdezem: biztosan törli az összes adatot?')) {
+                    localStorage.removeItem('worksheets');
+                    localStorage.removeItem('worksheetSettings');
+                    worksheets = [];
+                    settings = { defaultHourlyRate: 5000, companyEmail: '', logo: '' };
+                    
+                    loadSettings();
+                    loadWorksheetList();
+                    loadCompanyOptions();
+                    document.getElementById('statsGrid').innerHTML = '';
+                    document.getElementById('logoDisplay').style.display = 'none';
+                    
+                    showMessage('Minden adat törölve!', 'success');
+                }
+            }
+        }
+
+        // Adatok exportálása
+        function exportData() {
+            const exportData = {
+                worksheets: worksheets,
+                settings: settings,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `munkaidok_backup_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+
+            showMessage('Adatok exportálva!', 'success');
+        }
+
+        // Adatok importálása
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (importedData.worksheets && Array.isArray(importedData.worksheets)) {
+                        if (confirm(`${importedData.worksheets.length} munkaidő lap importálása. Folytatja?`)) {
+                            worksheets = [...worksheets, ...importedData.worksheets];
+                            localStorage.setItem('worksheets', JSON.stringify(worksheets));
+                        }
+                    }
+                    
+                    if (importedData.settings) {
+                        if (confirm('Beállítások importálása? (Ez felülírja a jelenlegi beállításokat)')) {
+                            settings = { ...settings, ...importedData.settings };
+                            localStorage.setItem('worksheetSettings', JSON.stringify(settings));
+                            loadSettings();
+                        }
+                    }
+                    
+                    loadWorksheetList();
+                    loadCompanyOptions();
+                    showMessage('Adatok sikeresen importálva!', 'success');
+                    
+                } catch (error) {
+                    showMessage('Hiba az importálás során: Érvénytelen fájl formátum!', 'error');
+                }
+                
+                // Input mező törlése
+                input.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Üzenet megjelenítése
+        function showMessage(message, type) {
+            const successDiv = document.getElementById('successMessage');
+            const errorDiv = document.getElementById('errorMessage');
+            
+            // Mindkét üzenet elrejtése
+            successDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            
+            if (type === 'success') {
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+                setTimeout(() => successDiv.style.display = 'none', 5000);
+            } else {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                setTimeout(() => errorDiv.style.display = 'none', 5000);
+            }
+        }
+
+        // Klaviatúra shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+S - űrlap mentése
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                if (document.getElementById('worksheet').classList.contains('active')) {
+                    document.getElementById('worksheetForm').dispatchEvent(new Event('submit'));
+                }
+            }
+            
+            // Ctrl+N - új munkaidő lap
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                showTab('worksheet');
+                clearForm();
+            }
+            
+            // Escape - üzenet bezárása
+            if (e.key === 'Escape') {
+                document.getElementById('successMessage').style.display = 'none';
+                document.getElementById('errorMessage').style.display = 'none';
+            }
+        });
+
+        // Auto-save funkcionalitás
+        const formInputs = document.querySelectorAll('#worksheetForm input, #worksheetForm select, #worksheetForm textarea');
+        formInputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                // Auto-save draft (egyszerű implementáció)
+                const formData = new FormData(document.getElementById('worksheetForm'));
+                const draftData = {};
+                for (let [key, value] of formData.entries()) {
+                    draftData[key] = value;
+                }
+                localStorage.setItem('worksheetDraft', JSON.stringify(draftData));
+            });
+        });
+
+        // Oldal elhagyás előtti figyelmeztetés ha van mentetlen adat
+        window.addEventListener('beforeunload', function(e) {
+            const formData = new FormData(document.getElementById('worksheetForm'));
+            let hasData = false;
+            
+            for (let [key, value] of formData.entries()) {
+                if (value && value.trim() !== '') {
+                    hasData = true;
+                    break;
+                }
+            }
+            
+            if (hasData) {
+                e.preventDefault();
+                e.returnValue = 'Mentetlen adatok vannak az űrlapon. Biztosan elhagyja az oldalt?';
+                return e.returnValue;
+            }
+        });
+
+        // Responsivitás javítása mobil eszközökre
+        function adjustForMobile() {
+            if (window.innerWidth < 768) {
+                const formRows = document.querySelectorAll('.form-row');
+                formRows.forEach(row => {
+                    row.style.flexDirection = 'column';
+                });
+            } else {
+                const formRows = document.querySelectorAll('.form-row');
+                formRows.forEach(row => {
+                    row.style.flexDirection = 'row';
+                });
+            }
+        }
+
+        window.addEventListener('resize', adjustForMobile);
+        adjustForMobile(); // Inicializáláskor is
+    </script>
+</body>
+</html>
